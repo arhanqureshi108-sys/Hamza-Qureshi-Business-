@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hamza Qureshi Business</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:white;font-family:Arial}
+header{background:linear-gradient(120deg,#172d50,#176c83);padding:22px}
+h2{margin:0;color:#ffd166}
+header p{margin:6px 0 0;color:#d5e9f2}
+main{padding:15px;max-width:650px;margin:auto}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#202b40;padding:16px;border-radius:13px}
+.card small{color:#aabbd0}
+.card h2{margin-top:9px;color:#fff;font-size:22px}
+section{background:#202b40;padding:16px;border-radius:13px;margin-top:15px}
+h3{margin:0 0 13px;color:#ffd166}
+input,select,button{width:100%;padding:13px;margin:6px 0;border:0;border-radius:8px;font-size:15px}
+input,select{background:#344258;color:white}
+button{background:#f2b93b;color:#18202c;font-weight:bold}
+button:active{opacity:.7}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px 0}
+nav button{font-size:12px;padding:12px 3px}
+.entry{background:#344258;padding:12px;border-radius:9px;margin:8px 0;font-size:14px}
+.green{color:#65e6a0}.red{color:#ff8585}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h2>HAMZA QURESHI BUSINESS</h2>
+<p>Offline Sales • Stock • Udhar • Profit</p>
+</header>
+<main>
+<div class="cards">
+<div class="card"><small>Today's Sales</small><h2 id="sales">₹0</h2></div>
+<div class="card"><small>Today's Expenses</small><h2 id="expenses">₹0</h2></div>
+<div class="card"><small>Total Udhar</small><h2 id="udhar">₹0</h2></div>
+<div class="card"><small>Net Profit</small><h2 id="profit">₹0</h2></div>
+</div>
+
+<nav>
+<button onclick="show('sale')">Add Sale</button>
+<button onclick="show('expense')">Expenses</button>
+<button onclick="show('stock')">Stock</button>
+<button onclick="show('customer')">Udhar</button>
+<button onclick="show('report')">Reports</button>
+<button onclick="show('backup')">Backup</button>
+</nav>
+
+<section id="sale">
+<h3>➕ New Sale Entry</h3>
+<input id="item" placeholder="Item name">
+<input id="qty" type="number" placeholder="Quantity">
+<input id="rate" type="number" placeholder="Rate per unit ₹">
+<input id="extra" type="number" placeholder="Extra / Adjustment ₹ (optional)" value="0">
+<select id="payment">
+<option>Cash</option><option>Online</option><option>Udhar</option>
+</select>
+<input id="customerName" placeholder="Customer name (for Udhar)" class="hidden">
+<button onclick="addSale()">SAVE SALE</button>
+</section>
+
+<section id="expense" class="hidden">
+<h3>Daily Expenses</h3>
+<input id="expNote" placeholder="Expense details">
+<input id="expAmount" type="number" placeholder="Amount ₹">
+<button onclick="addExpense()">SAVE EXPENSE</button>
+<h3>Daily Business Cost</h3>
+<input id="cost" type="number" placeholder="Daily total cost ₹">
+<button onclick="saveCost()">SAVE COST</button>
+</section>
+
+<section id="stock" class="hidden">
+<h3>Stock Management</h3>
+<input id="stockName" placeholder="Product name">
+<input id="stockQty" type="number" placeholder="Quantity">
+<button onclick="addStock()">ADD STOCK</button>
+<div id="stockList"></div>
+</section>
+
+<section id="customer" class="hidden">
+<h3>Customer Udhar / Repayment</h3>
+<input id="repayName" placeholder="Customer name">
+<input id="repayAmount" type="number" placeholder="Repayment amount ₹">
+<select id="repayMode"><option>Cash</option><option>Online</option></select>
+<button onclick="repay()">SAVE REPAYMENT</button>
+<div id="customerList"></div>
+</section>
+
+<section id="report" class="hidden">
+<h3>Business Reports</h3>
+<div id="reportData"></div>
+</section>
+
+<section id="backup" class="hidden">
+<h3>Backup Your Data</h3>
+<button onclick="backup()">DOWNLOAD BACKUP</button>
+<input type="file" id="restoreFile" accept=".json">
+<button onclick="restore()">RESTORE BACKUP</button>
+</section>
+
+<section>
+<h3>Recent Transactions</h3>
+<div id="history"></div>
+</section>
+</main>
+
+<script>
+let data=JSON.parse(localStorage.getItem('hqbusiness')||'{"sales":[],"expenses":[],"stocks":[],"repayments":[],"costs":{}}');
+const today=()=>new Date().toLocaleDateString('en-CA');
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const save=()=>{localStorage.setItem('hqbusiness',JSON.stringify(data));render()};
+function show(id){
+document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+}
+document.getElementById('payment').onchange=e=>{
+document.getElementById('customerName').classList.toggle('hidden',e.target.value!=='Udhar');
+};
+function addSale(){
+let item=document.getElementById('item').value.trim();
+let q=+document.getElementById('qty').value;
+let r=+document.getElementById('rate').value;
+let extra=+document.getElementById('extra').value||0;
+let mode=document.getElementById('payment').value;
+let name=document.getElementById('customerName').value.trim();
+if(!item||q<=0||r<=0||(mode==='Udhar'&&!name)){alert('Please fill all required details');return}
+let amount=q*r+extra;
+data.sales.push({date:today(),item,q,r,amount,mode,name:mode==='Udhar'?name:''});
+save();alert('Sale saved successfully');
+['item','qty','rate','extra','customerName'].forEach(id=>document.getElementById(id).value='');
+}
+function addExpense(){
+let note=document.getElementById('expNote').value.trim(),amount=+document.getElementById('expAmount').value;
+if(!note||amount<=0)return alert('Enter expense details');
+data.expenses.push({date:today(),note,amount});save();alert('Expense saved');
+document.getElementById('expNote').value='';
+document.getElementById('expAmount').value='';
+}
+function saveCost(){
+let n=+document.getElementById('cost').value;
+if(n<0)return;
+data.costs[today()]=n;save();alert('Daily cost saved');
+}
+function addStock(){
+let name=document.getElementById('stockName').value.trim(),qty=+document.getElementById('stockQty').value;
+if(!name||qty<=0)return alert('Enter stock details');
+let s=data.stocks.find(x=>x.name.toLowerCase()===name.toLowerCase());
+if(s)s.qty+=qty;else data.stocks.push({name,qty});
+save();document.getElementById('stockName').value='';document.getElementById('stockQty').value='';
+}
+function repay(){
+let name=document.getElementById('repayName').value.trim(),amount=+document.getElementById('repayAmount').value;
+if(!name||amount<=0)return alert('Enter customer and amount');
+data.repayments.push({date:today(),name,amount,mode:document.getElementById('repayMode').value});
+save();alert('Repayment saved');
+document.getElementById('repayAmount').value='';
+}
+function totals(date){
+let sales=data.sales.filter(x=>x.date===date).reduce((a,x)=>a+x.amount,0);
+let expenses=data.expenses.filter(x=>x.date===date).reduce((a,x)=>a+x.amount,0);
+let cost=+(data.costs[date]||0);
+return {sales,expenses,cost,profit:sales-expenses-cost};
+}
+function render(){
+let t=totals(today());
+let udhar=data.sales.filter(x=>x.mode==='Udhar').reduce((a,x)=>a+x.amount,0)-data.repayments.reduce((a,x)=>a+x.amount,0);
+document.getElementById('sales').textContent=money(t.sales);
+document.getElementById('expenses').textContent=money(t.expenses);
+document.getElementById('udhar').textContent=money(udhar);
+document.getElementById('profit').textContent=money(t.profit);
+document.getElementById('history').innerHTML=[...data.sales.map(x=>({text:x.item+' • '+x.mode+' • '+money(x.amount),date:x.date})),...data.expenses.map(x=>({text:x.note+' • '+money(x.amount),date:x.date})),...data.repayments.map(x=>({text:x.name+' repayment • '+money(x.amount),date:x.date}))].reverse().slice(0,20).map(x=>`<div class="entry">${x.text}<br><small>${x.date}</small></div>`).join('')||'No transactions yet';
+document.getElementById('stockList').innerHTML=data.stocks.map(x=>`<div class="entry">${x.name} — ${x.qty}</div>`).join('')||'No stock added';
+let names=[...new Set([...data.sales.filter(x=>x.mode==='Udhar').map(x=>x.name),...data.repayments.map(x=>x.name)])];
+document.getElementById('customerList').innerHTML=names.map(n=>{let due=data.sales.filter(x=>x.mode==='Udhar'&&x.name===n).reduce((a,x)=>a+x.amount,0)-data.repayments.filter(x=>x.name===n).reduce((a,x)=>a+x.amount,0);return `<div class="entry">${n}: <b>${money(due)}</b></div>`}).join('')||'No customer udhar';
+let dates=[...new Set([...data.sales,...data.expenses].map(x=>x.date))].sort().reverse();
+document.getElementById('reportData').innerHTML=dates.map(d=>{let x=totals(d);return `<div class="entry"><b>${d}</b><br>Sales: ${money(x.sales)}<br>Expenses: ${money(x.expenses)}<br>Cost: ${money(x.cost)}<br>Profit: ${money(x.profit)}</div>`}).join('')||'No reports yet';
+}
+function backup(){
+let blob=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a');
+a.href=URL.createObjectURL(blob);a.download='HamzaBusinessBackup.json';a.click();URL.revokeObjectURL(a.href);
+}
+function restore(){
+let f=document.getElementById('restoreFile').files[0];if(!f)return alert('Select backup file');
+let reader=new FileReader();reader.onload=()=>{try{let d=JSON.parse(reader.result);if(!d.sales||!d.stocks)throw 0;data=d;save();alert('Backup restored')}catch(e){alert('Invalid backup file')}};reader.readAsText(f);
+}
+render();
+</script>
+</body>
+</html>
+0

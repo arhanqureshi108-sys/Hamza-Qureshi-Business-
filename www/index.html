@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamza Qureshi Business</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#172d50,#176c83);padding:23px 16px;text-align:center}
+header h2{margin:0;color:#ffd166}
+header p{color:#d5e9f2;margin:7px 0 0}
+main{max-width:650px;margin:auto;padding:15px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+.card,section{background:#202b40;padding:16px;border-radius:13px;margin-bottom:13px}
+.card small{color:#aabbd0}
+.card h2{font-size:21px;margin:9px 0 0;color:white}
+.profit{color:#62e6a5!important}
+h3{margin:0 0 13px;color:#ffd166}
+label{display:block;color:#d5e9f2;margin-top:12px;font-size:14px}
+input,button{width:100%;padding:13px;margin-top:6px;border-radius:8px;border:0;font-size:16px}
+input{background:#344258;color:white;border:1px solid #53647c}
+button{background:#f2b93b;color:#18202c;font-weight:bold;cursor:pointer}
+button.secondary{background:#344258;color:white}
+button.danger{background:#9e3945;color:white}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:15px}
+nav button{font-size:13px;padding:12px 3px}
+.entry{background:#344258;padding:12px;border-radius:9px;margin:8px 0}
+.entry strong{color:#ffd166}
+.hidden{display:none}
+.note{font-size:12px;color:#aabbd0;line-height:1.5}
+.green{color:#62e6a5}
+.red{color:#ff8585}
+.row{display:flex;justify-content:space-between;gap:8px;margin:9px 0}
+</style>
+</head>
+<body>
+<header>
+<h2>HAMZA QURESHI BUSINESS</h2>
+<p>Offline Business Hisab</p>
+</header>
+<main>
+<div class="cards">
+<div class="card"><small>Aaj ki Total Sale</small><h2 id="todaySales">₹0</h2></div>
+<div class="card"><small>Aaj ka Galla</small><h2 id="todayGalla">₹0</h2></div>
+<div class="card"><small>Aaj ka Kharcha</small><h2 id="todayExpense">₹0</h2></div>
+<div class="card"><small>Hand-to-Hand Profit</small><h2 class="profit" id="todayProfit">₹0</h2></div>
+</div>
+
+<nav>
+<button onclick="show('daily')">Daily Entry</button>
+<button onclick="show('history')">Hisab</button>
+<button onclick="show('reports')">Reports</button>
+<button onclick="show('backup')">Backup</button>
+</nav>
+
+<section id="daily">
+<h3>📒 Roz ka Hisab</h3>
+<label>Date</label>
+<input type="date" id="date">
+
+<label>Aaj ka Maal Purchase (₹)</label>
+<input type="number" id="purchase" min="0" placeholder="Maal kitne ka aaya">
+
+<label>Cash Sale (₹)</label>
+<input type="number" id="cash" min="0" placeholder="Cash bikri">
+
+<label>Online Sale (₹)</label>
+<input type="number" id="online" min="0" placeholder="Online bikri">
+
+<label>Udhar Sale (₹)</label>
+<input type="number" id="udhar" min="0" placeholder="Udhar bikri">
+
+<label>Din ke end mein bache Maal ki Selling Value (₹)</label>
+<input type="number" id="closing" min="0" placeholder="Bache maal ki selling value">
+
+<label>Aaj ka Total Kharcha (₹)</label>
+<input type="number" id="expense" min="0" placeholder="Total kharcha">
+
+<label>Kharcha ki detail (optional)</label>
+<input type="text" id="expenseNote" placeholder="Jaise kiraya, bijli, mazdoori">
+
+<div class="entry">
+<div class="row"><span>Total Sale</span><strong id="previewSales">₹0</strong></div>
+<div class="row"><span>Galla</span><strong id="previewGalla">₹0</strong></div>
+<div class="row"><span>Hand-to-Hand Profit</span><strong class="green" id="previewProfit">₹0</strong></div>
+<p class="note">Profit = Cash + Online + Udhar + Bache Maal ki Selling Value − Purchase − Kharcha</p>
+</div>
+<button onclick="saveDay()">SAVE DAILY HISAB</button>
+<p class="note">Ek date ka hisab dobara save karne par us date ki purani entry update ho jayegi.</p>
+</section>
+
+<section id="history" class="hidden">
+<h3>📅 Daily Hisab History</h3>
+<div id="historyList"></div>
+</section>
+
+<section id="reports" class="hidden">
+<h3>📊 Reports</h3>
+<label>Report dekhein</label>
+<select id="period" onchange="renderReport()">
+<option value="all">All Time</option>
+<option value="month">This Month</option>
+<option value="year">This Year</option>
+</select>
+<div class="entry">
+<div class="row"><span>Total Purchase</span><strong id="rPurchase">₹0</strong></div>
+<div class="row"><span>Total Cash Sale / Galla</span><strong id="rCash">₹0</strong></div>
+<div class="row"><span>Total Online Sale</span><strong id="rOnline">₹0</strong></div>
+<div class="row"><span>Total Udhar Sale</span><strong id="rUdhar">₹0</strong></div>
+<div class="row"><span>Total Sale</span><strong id="rSales">₹0</strong></div>
+<div class="row"><span>Closing Stock Selling Value</span><strong id="rClosing">₹0</strong></div>
+<div class="row"><span>Total Expenses</span><strong id="rExpense">₹0</strong></div>
+<hr>
+<div class="row"><strong>Net Profit</strong><strong class="green" id="rProfit">₹0</strong></div>
+</div>
+</section>
+
+<section id="backup" class="hidden">
+<h3>💾 Backup & Restore</h3>
+<p class="note">Apna hisab safe rakhne ke liye regular backup download karein.</p>
+<button onclick="backup()">DOWNLOAD BACKUP</button>
+<label>Purana Backup Restore karein</label>
+<input type="file" id="restoreFile" accept=".json">
+<button class="secondary" onclick="restore()">RESTORE BACKUP</button>
+</section>
+</main>
+
+<script>
+const KEY="hamza_business_daily_v1";
+let records=JSON.parse(localStorage.getItem(KEY)||"[]");
+const $=id=>document.getElementById(id);
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const val=id=>Math.max(0,Number($(id).value)||0);
+function today(){return new Date().toLocaleDateString("en-CA")}
+$("date").value=today();
+
+function profit(r){
+return r.cash+r.online+r.udhar+r.closing-r.purchase-r.expense;
+}
+function totalSales(r){return r.cash+r.online+r.udhar}
+function show(id){
+["daily","history","reports","backup"].forEach(x=>$(x).classList.add("hidden"));
+$(id).classList.remove("hidden");
+if(id==="history")renderHistory();
+if(id==="reports")renderReport();
+}
+function readForm(){
+return {
+date:$("date").value,
+purchase:val("purchase"),
+cash:val("cash"),
+online:val("online"),
+udhar:val("udhar"),
+closing:val("closing"),
+expense:val("expense"),
+expenseNote:$("expenseNote").value.trim()
+};
+}
+function preview(){
+let r=readForm();
+$("previewSales").textContent=money(totalSales(r));
+$("previewGalla").textContent=money(r.cash);
+$("previewProfit").textContent=money(profit(r));
+}
+["purchase","cash","online","udhar","closing","expense"].forEach(id=>$(id).addEventListener("input",preview));
+function saveDay(){
+let r=readForm();
+if(!r.date){alert("Date select karein");return}
+let i=records.findIndex(x=>x.date===r.date);
+if(i>=0){
+if(!confirm("Is date ka hisab pehle se hai. Kya update karna hai?"))return;
+records[i]=r;
+}else records.push(r);
+records.sort((a,b)=>b.date.localeCompare(a.date));
+localStorage.setItem(KEY,JSON.stringify(records));
+alert("Daily hisab save ho gaya!");
+clearForm();
+refresh();
+}
+function clearForm(){
+["purchase","cash","online","udhar","closing","expense","expenseNote"].forEach(id=>$(id).value="");
+preview();
+}
+function refresh(){
+let r=records.find(x=>x.date===today())||{cash:0,online:0,udhar:0,purchase:0,closing:0,expense:0};
+$("todaySales").textContent=money(totalSales(r));
+$("todayGalla").textContent=money(r.cash);
+$("todayExpense").textContent=money(r.expense);
+$("todayProfit").textContent=money(profit(r));
+}
+function renderHistory(){
+if(!records.length){$("historyList").innerHTML="<p class='note'>Abhi koi hisab save nahi hua.</p>";return}
+$("historyList").innerHTML=records.map(r=>`
+<div class="entry">
+<strong>${r.date}</strong>
+<div class="row"><span>Total Sale</span><b>${money(totalSales(r))}</b></div>
+<div class="row"><span>Galla</span><b>${money(r.cash)}</b></div>
+<div class="row"><span>Purchase</span><b>${money(r.purchase)}</b></div>
+<div class="row"><span>Bache Maal ki Selling Value</span><b>${money(r.closing)}</b></div>
+<div class="row"><span>Kharcha</span><b>${money(r.expense)}</b></div>
+<div class="row"><strong>Profit / Loss</strong><strong class="${profit(r)>=0?'green':'red'}">${money(profit(r))}</strong></div>
+${r.expenseNote?`<p class="note">Kharcha: ${escapeHTML(r.expenseNote)}</p>`:""}
+<button class="secondary" onclick="editDay('${r.date}')">EDIT</button>
+<button class="danger" onclick="deleteDay('${r.date}')">DELETE</button>
+</div>`).join("");
+}
+function escapeHTML(s){
+return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function editDay(date){
+let r=records.find(x=>x.date===date);if(!r)return;
+$("date").value=r.date;
+["purchase","cash","online","udhar","closing","expense","expenseNote"].forEach(id=>$(id).value=r[id]??"");
+show("daily");preview();
+}
+function deleteDay(date){
+if(!confirm("Is din ka hisab delete karna hai?"))return;
+records=records.filter(x=>x.date!==date);
+localStorage.setItem(KEY,JSON.stringify(records));renderHistory();refresh();
+}
+function renderReport(){
+let p=$("period").value,now=today();
+let list=records.filter(r=>{
+if(p==="month")return r.date.slice(0,7)===now.slice(0,7);
+if(p==="year")return r.date.slice(0,4)===now.slice(0,4);
+return true;
+});
+let sum=k=>list.reduce((a,r)=>a+(Number(r[k])||0),0);
+let sales=sum("cash")+sum("online")+sum("udhar");
+let closing=sum("closing");
+let pr=list.reduce((a,r)=>a+profit(r),0);
+$("rPurchase").textContent=money(sum("purchase"));
+$("rCash").textContent=money(sum("cash"));
+$("rOnline").textContent=money(sum("online"));
+$("rUdhar").textContent=money(sum("udhar"));
+$("rSales").textContent=money(sales);
+$("rClosing").textContent=money(closing);
+$("rExpense").textContent=money(sum("expense"));
+$("rProfit").textContent=money(pr);
+}
+function backup(){
+let blob=new Blob([JSON.stringify(records,null,2)],{type:"application/json"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);a.download="Hamza_Qureshi_Business_Backup.json";a.click();
+URL.revokeObjectURL(a.href);
+}
+function restore(){
+let f=$("restoreFile").files[0];if(!f){alert("Backup file select karein");return}
+let reader=new FileReader();
+reader.onload=()=>{
+try{
+let data=JSON.parse(reader.result);
+if(!Array.isArray(data))throw Error();
+if(!confirm("Restore karne se current hisab replace ho jayega. Continue?"))return;
+records=data;localStorage.setItem(KEY,JSON.stringify(records));
+refresh();alert("Backup restore ho gaya!");
+}catch(e){alert("Backup file sahi nahi hai")}
+};
+reader.readAsText(f);
+}
+refresh();preview();
+</script>
+</body>
+</html>
+
